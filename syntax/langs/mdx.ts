@@ -291,7 +291,7 @@ export default defineLang(
       ...mdEmph("~", 2, "del", { stream: true }),
       ...mdEmph("_", 3, "kwd", { prevNotWord: true, nextNotWord: true }),
       ...mdEmph("_", 2, "kwd", { prevNotWord: true, nextNotWord: true }),
-      ...mdEmph("*", 1, "type", { stream: true, prevNotWord: true }),
+      ...mdEmph("*", 1, "type", { stream: "nonWord" }),
       ...mdEmph("_", 1, "type", { prevNotWord: true, nextNotWord: true }),
       rule(
         p.seq(
