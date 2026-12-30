@@ -8,12 +8,12 @@ import {
   lineComment,
   lineSpan,
   lit,
+  mdEmph,
   nextRune,
   p,
   rule,
   string,
   type SyntaxRule,
-  type TokenKey,
 } from "../dsl/index.ts";
 import { jsExprSkip } from "../dsl/families/js-patterns.ts";
 import { JSX_TAG_START } from "../dsl/families/jsx.ts";
@@ -243,46 +243,6 @@ export default defineLang(
         ),
       );
 
-    const mdEmph = (
-      ch: "*" | "_" | "~",
-      n: 1 | 2 | 3,
-      kind: TokenKey,
-      opts: { stream?: boolean; prevNotWord?: boolean; nextNotWord?: boolean } = {},
-    ): SyntaxRule => {
-      const delim = ch.repeat(n);
-      const innerParts = [p.span(cs.not(ch + "\n"), { min: 1 })];
-      for (let k = n - 1; k >= 1; k--) {
-        innerParts.push(p.seq(ch.repeat(k), p.notLook(ch)));
-      }
-      const body =
-        n === 1
-          ? p.seq(
-              p.notLook(p.char(cs.allWs.union(ch))),
-              p.span(cs.not(ch + "\n"), { min: 1 }),
-              delim,
-            )
-          : n === 2 && opts.stream
-            ? p.seq(
-                p.notLook(delim),
-                p.char(cs.not("\n")),
-                p.repeat(p.choice(...innerParts)),
-                delim,
-              )
-            : p.seq(
-                p.notLook(p.char(cs.allWs.union(ch))),
-                p.repeat(p.choice(...innerParts), 1),
-                delim,
-              );
-      const closed = opts.nextNotWord ? p.seq(body, p.notLook(p.char(cs.identCont))) : body;
-      const match = opts.stream
-        ? p.seq(
-            delim,
-            p.choice(closed, p.seq(p.char(cs.not(cs.allWs, ch)), p.span(cs.not("\n")))),
-          )
-        : p.seq(delim, closed);
-      return rule(match.emit(kind), opts.prevNotWord ? { prevNot: cs.identCont } : undefined);
-    };
-
     inline.onNewline(g.to(lineStart)).rules(
       blockComment("<!--", "-->"),
       // Autolink (`<https://...>`) before JSX tags
@@ -326,13 +286,13 @@ export default defineLang(
       lit("\\", "plain", { nextIn: cs.of("\n") }),
       nextRune("\\", "esc"),
       rule(p.inlineDelim({ delim: p.span(cs.of("`"), { min: 1 }), emit: "str" })),
-      mdEmph("*", 3, "kwd", { stream: true }),
-      mdEmph("*", 2, "kwd", { stream: true }),
-      mdEmph("~", 2, "del", { stream: true }),
-      mdEmph("_", 3, "kwd", { prevNotWord: true, nextNotWord: true }),
-      mdEmph("_", 2, "kwd", { prevNotWord: true, nextNotWord: true }),
-      mdEmph("*", 1, "type", { stream: true, prevNotWord: true }),
-      mdEmph("_", 1, "type", { prevNotWord: true, nextNotWord: true }),
+      ...mdEmph("*", 3, "kwd", { stream: true }),
+      ...mdEmph("*", 2, "kwd", { stream: true }),
+      ...mdEmph("~", 2, "del", { stream: true }),
+      ...mdEmph("_", 3, "kwd", { prevNotWord: true, nextNotWord: true }),
+      ...mdEmph("_", 2, "kwd", { prevNotWord: true, nextNotWord: true }),
+      ...mdEmph("*", 1, "type", { stream: true, prevNotWord: true }),
+      ...mdEmph("_", 1, "type", { prevNotWord: true, nextNotWord: true }),
       rule(
         p.seq(
           p.seq(p.opt("!"), "[", p.span(cs.not("]\n"), { max: 255 }), "]").emit("func"),

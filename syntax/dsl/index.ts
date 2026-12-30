@@ -10,6 +10,7 @@ export * from "./families/css.ts";
 export * from "./families/html.ts";
 export * from "./families/js.ts";
 export * from "./families/lisp.ts";
+export * from "./families/markdown.ts";
 export * from "./families/regex-code.ts";
 export * from "./helpers.ts";
 export {
